@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Loja Cosméticos</title>
+<style>
+body{font-family:Arial;background:#fff5f8;margin:15px}
+.card{background:white;padding:15px;border-radius:15px;margin-bottom:15px}
+input,button{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #ddd}
+button{background:#e91e63;color:white;border:0;font-weight:bold}
+table{width:100%;font-size:14px}
+</style>
+</head>
+<body>
+<h2>Loja de Cosméticos</h2>
+
+<div class="card">
+<h3>Compra de Mercadoria</h3>
+<input id="produto" placeholder="Nome do produto">
+<input id="qtdCompra" type="number" placeholder="Quantidade comprada">
+<input id="precoCompra" type="number" placeholder="Preço de compra MT">
+<input id="precoVenda" type="number" placeholder="Preço de venda MT">
+<button onclick="comprar()">Guardar Compra</button>
+</div>
+
+<div class="card">
+<h3>Venda</h3>
+<input id="produtoVenda" placeholder="Nome do produto">
+<input id="qtdVenda" type="number" placeholder="Quantidade vendida">
+<button onclick="vender()">Guardar Venda</button>
+</div>
+
+<div class="card">
+<h3>Resumo Automático</h3>
+<p>Vendas: <b id="totalVendas">0 MT</b></p>
+<p>Lucro: <b id="totalLucro">0 MT</b></p>
+<table id="tabela"></table>
+</div>
+
+<script>
+let produtos = JSON.parse(localStorage.getItem("produtos") || "{}");
+let vendas = Number(localStorage.getItem("vendas") || 0);
+let lucro = Number(localStorage.getItem("lucro") || 0);
+
+function guardar(){
+  localStorage.setItem("produtos", JSON.stringify(produtos));
+  localStorage.setItem("vendas", vendas);
+  localStorage.setItem("lucro", lucro);
+  mostrar();
+}
+
+function comprar(){
+  let nome = produto.value.trim();
+  let qtd = Number(qtdCompra.value);
+  if(!nome || qtd <= 0) return alert("Preenche produto e quantidade");
+  if(!produtos[nome]) produtos[nome] = {stock:0, compra:0, venda:0};
+  produtos[nome].stock += qtd;
+  produtos[nome].compra = Number(precoCompra.value);
+  produtos[nome].venda = Number(precoVenda.value);
+  guardar();
+  alert("Compra guardada");
+}
+
+function vender(){
+  let nome = produtoVenda.value.trim();
+  let qtd = Number(qtdVenda.value);
+  let p = produtos[nome];
+  if(!p) return alert("Produto não existe");
+  if(qtd > p.stock) return alert("Stock insuficiente");
+  p.stock -= qtd;
+  vendas += qtd * p.venda;
+  lucro += qtd * (p.venda - p.compra);
+  guardar();
+  alert("Venda guardada");
+}
+
+function mostrar(){
+  totalVendas.textContent = vendas + " MT";
+  totalLucro.textContent = lucro + " MT";
+  tabela.innerHTML = "<tr><th>Produto</th><th>Stock</th><th>Compra</th><th>Venda</th></tr>" +
+    Object.entries(produtos).map(([nome,p]) =>
+      `<tr><td>${nome}</td><td>${p.stock}</td><td>${p.compra} MT</td><td>${p.venda} MT</td></tr>`
+    ).join("");
+}
+mostrar();
+</script>
+</body>
+</html>
