@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loja Cosméticos</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
 <style>
 body{font-family:Arial;background:#fff5f8;margin:0;padding:15px;padding-bottom:90px}
 .card{background:#fff;padding:15px;border-radius:15px;margin-bottom:15px}
@@ -14,15 +15,19 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-t
 nav button{background:#fff;color:#333;border-radius:0;margin:0;padding:14px 1px;font-size:11px}
 nav button.activo{color:#e91e63}
 table{width:100%;font-size:13px}.baixo{color:red;font-weight:bold}
+#leitor{margin:10px 0}
 </style>
 </head>
 <body>
 <h2>Loja de Cosméticos</h2>
+<div id="leitor"></div>
 
 <section id="inicio" class="aba activa"><div class="card">
 <h3>Resumo Automático</h3>
-<p>Vendas: <b id="tVendas"></b></p><p>Lucro bruto: <b id="tLucro"></b></p>
-<p>Despesas: <b id="tDespesas"></b></p><p>Lucro líquido: <b id="tLiquido"></b></p>
+<p>Vendas: <b id="tVendas"></b></p>
+<p>Lucro bruto: <b id="tLucro"></b></p>
+<p>Despesas: <b id="tDespesas"></b></p>
+<p>Lucro líquido: <b id="tLiquido"></b></p>
 <p>Valor em stock: <b id="tStock"></b></p>
 <p>Clientes devem: <b id="tDivClientes"></b></p>
 <p>Devo a fornecedores: <b id="tDivForn"></b></p>
@@ -32,13 +37,19 @@ table{width:100%;font-size:13px}.baixo{color:red;font-weight:bold}
 <h3>Mercadorias</h3>
 <select id="filtro" onchange="mostrar()">
 <option value="">Todos</option><option>Feminino</option>
-<option>Masculino</option><option>Unissexo</option></select>
-<table id="tabela"></table></div></section>
+<option>Masculino</option><option>Unissexo</option>
+</select>
+<table id="tabela"></table>
+</div></section>
 
 <section id="compras" class="aba"><div class="card">
 <h3>Compra de Mercadoria</h3>
+<input id="codigoBarras" placeholder="Código de barras">
+<button type="button" onclick="lerCodigo('compra')">📷 Ler Código de Barras</button>
 <input id="produto" placeholder="Nome do produto">
-<select id="categoria"><option>Feminino</option><option>Masculino</option><option>Unissexo</option></select>
+<select id="categoria">
+<option>Feminino</option><option>Masculino</option><option>Unissexo</option>
+</select>
 <select id="tipo">
 <option>Creme corporal</option><option>Creme facial</option><option>Perfume</option>
 <option>Champô</option><option>Condicionador</option><option>Óleo capilar</option>
@@ -46,35 +57,48 @@ table{width:100%;font-size:13px}.baixo{color:red;font-weight:bold}
 <option>Base</option><option>Pó</option><option>Esmalte / Unhas</option>
 <option>Sabonete</option><option>Gel de banho</option><option>Desodorizante</option>
 <option>Barba / Lâminas</option><option>Pós-barba</option><option>Protector solar</option>
-<option>Loção</option><option>Outro</option></select>
+<option>Loção</option><option>Outro</option>
+</select>
 <input id="qtdCompra" type="number" placeholder="Quantidade">
 <input id="precoCompra" type="number" placeholder="Preço de compra MT">
 <input id="precoVenda" type="number" placeholder="Preço de venda MT">
-<label>Validade</label><input id="validade" type="date">
+<label>Validade</label>
+<input id="validade" type="date">
 <input id="fornecedor" placeholder="Fornecedor">
 <input id="pagoFornecedor" type="number" placeholder="Quanto paguei ao fornecedor MT">
-<button onclick="comprar()">Guardar Compra</button></div></section>
+<button onclick="comprar()">Guardar Compra</button>
+</div></section>
 
 <section id="vendas" class="aba"><div class="card">
 <h3>Venda</h3>
+<input id="codigoVenda" placeholder="Código de barras">
+<button type="button" onclick="lerCodigo('venda')">📷 Ler Código de Barras</button>
 <input id="produtoVenda" placeholder="Nome exacto do produto">
 <input id="qtdVenda" type="number" placeholder="Quantidade">
-<select id="pagamento"><option>Dinheiro</option><option>M-Pesa</option>
-<option>e-Mola</option><option>Transferência</option><option>Fiado</option></select>
+<select id="pagamento">
+<option>Dinheiro</option><option>M-Pesa</option><option>e-Mola</option>
+<option>Transferência</option><option>Fiado</option>
+</select>
 <input id="clienteFiado" placeholder="Só fiado: nome do cliente">
 <input id="contactoFiado" placeholder="Só fiado: contacto">
-<button onclick="vender()">Guardar Venda</button></div></section>
+<button onclick="vender()">Guardar Venda</button>
+</div></section>
 
 <section id="dividas" class="aba"><div class="card">
-<h3>Dívidas</h3><div id="listaDividas"></div></div></section>
+<h3>Dívidas de Clientes</h3>
+<div id="listaDividas"></div>
+</div></section>
 
 <section id="despesas" class="aba"><div class="card">
 <h3>Despesa</h3>
-<select id="tipoDespesa"><option>Renda</option><option>Energia</option>
-<option>Transporte</option><option>Salário</option><option>Embalagens</option><option>Outra</option></select>
+<select id="tipoDespesa">
+<option>Renda</option><option>Energia</option><option>Transporte</option>
+<option>Salário</option><option>Embalagens</option><option>Outra</option>
+</select>
 <input id="valorDespesa" type="number" placeholder="Valor MT">
 <button onclick="despesa()">Guardar Despesa</button>
-<div id="listaDespesas"></div></div></section>
+<div id="listaDespesas"></div>
+</div></section>
 
 <nav>
 <button class="activo" onclick="abrir('inicio',this)">Início</button>
@@ -92,61 +116,152 @@ let despesas=JSON.parse(localStorage.getItem("despesas")||"[]");
 let vendas=Number(localStorage.getItem("vendas")||0);
 let lucro=Number(localStorage.getItem("lucro")||0);
 let divForn=Number(localStorage.getItem("divForn")||0);
+let scanner=null;
 
 function abrir(id,btn){
- document.querySelectorAll(".aba").forEach(a=>a.classList.remove("activa"));
- document.getElementById(id).classList.add("activa");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("activo"));
- btn.classList.add("activo");
+  document.querySelectorAll(".aba").forEach(a=>a.classList.remove("activa"));
+  document.getElementById(id).classList.add("activa");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("activo"));
+  btn.classList.add("activo");
 }
+
+function bip(){
+  let audio=new (window.AudioContext||window.webkitAudioContext)();
+  let som=audio.createOscillator();
+  let volume=audio.createGain();
+  som.connect(volume);
+  volume.connect(audio.destination);
+  som.frequency.value=1200;
+  volume.gain.value=0.2;
+  som.start();
+  som.stop(audio.currentTime+0.15);
+  if(navigator.vibrate) navigator.vibrate(100);
+}
+
+function lerCodigo(destino){
+  scanner=new Html5Qrcode("leitor");
+  scanner.start(
+    {facingMode:"environment"},
+    {fps:10,qrbox:250},
+    function(codigo){
+      bip();
+      scanner.stop();
+      let existente=Object.entries(produtos).find(([nome,p])=>p.codigo===codigo);
+      if(destino==="compra"){
+        codigoBarras.value=codigo;
+        if(existente){
+          produto.value=existente[0];
+          categoria.value=existente[1].categoria||"Feminino";
+          tipo.value=existente[1].tipo||"Outro";
+          precoCompra.value=existente[1].compra||"";
+          precoVenda.value=existente[1].venda||"";
+          alert("Produto encontrado: "+existente[0]);
+        }else{
+          alert("Produto novo. Preenche nome, tipo e preços.");
+        }
+      }else{
+        codigoVenda.value=codigo;
+        if(existente){
+          produtoVenda.value=existente[0];
+          alert("Produto encontrado: "+existente[0]);
+        }else{
+          alert("Este código ainda não está registado.");
+        }
+      }
+    },
+    function(){}
+  ).catch(function(){
+    alert("Permite o uso da câmara no navegador.");
+  });
+}
+
 function guardar(){
- localStorage.setItem("produtos",JSON.stringify(produtos));
- localStorage.setItem("dividas",JSON.stringify(dividas));
- localStorage.setItem("despesas",JSON.stringify(despesas));
- localStorage.setItem("vendas",vendas);localStorage.setItem("lucro",lucro);
- localStorage.setItem("divForn",divForn);mostrar();
+  localStorage.setItem("produtos",JSON.stringify(produtos));
+  localStorage.setItem("dividas",JSON.stringify(dividas));
+  localStorage.setItem("despesas",JSON.stringify(despesas));
+  localStorage.setItem("vendas",vendas);
+  localStorage.setItem("lucro",lucro);
+  localStorage.setItem("divForn",divForn);
+  mostrar();
 }
+
 function comprar(){
- let nome=produto.value.trim(),qtd=Number(qtdCompra.value);
- if(!nome||qtd<=0)return alert("Preenche produto e quantidade");
- if(!produtos[nome])produtos[nome]={stock:0};
- Object.assign(produtos[nome],{categoria:categoria.value,tipo:tipo.value,
- compra:Number(precoCompra.value),venda:Number(precoVenda.value),
- validade:validade.value,fornecedor:fornecedor.value});
- produtos[nome].stock+=qtd;
- let total=qtd*Number(precoCompra.value);
- divForn+=Math.max(total-Number(pagoFornecedor.value||0),0);
- guardar();alert("Compra guardada. Total: "+total+" MT");
+  let nome=produto.value.trim(), qtd=Number(qtdCompra.value);
+  if(!nome||qtd<=0) return alert("Preenche produto e quantidade");
+  if(!produtos[nome]) produtos[nome]={stock:0};
+  Object.assign(produtos[nome],{
+    categoria:categoria.value,
+    tipo:tipo.value,
+    compra:Number(precoCompra.value),
+    venda:Number(precoVenda.value),
+    validade:validade.value,
+    fornecedor:fornecedor.value,
+    codigo:codigoBarras.value.trim()
+  });
+  produtos[nome].stock+=qtd;
+  let total=qtd*Number(precoCompra.value);
+  divForn+=Math.max(total-Number(pagoFornecedor.value||0),0);
+  guardar();
+  alert("Compra guardada. Total: "+total+" MT");
 }
+
 function vender(){
- let nome=produtoVenda.value.trim(),p=produtos[nome],qtd=Number(qtdVenda.value);
- if(!p)return alert("Produto não existe");
- if(qtd<=0||qtd>p.stock)return alert("Quantidade ou stock inválido");
- if(pagamento.value=="Fiado"&&!clienteFiado.value)return alert("Fiado precisa nome do cliente");
- p.stock-=qtd;vendas+=qtd*p.venda;lucro+=qtd*(p.venda-p.compra);
- if(pagamento.value=="Fiado")dividas.push({nome:clienteFiado.value,
- contacto:contactoFiado.value,valor:qtd*p.venda});
- guardar();alert("Venda guardada: "+(qtd*p.venda)+" MT");
+  let nome=produtoVenda.value.trim();
+  if(codigoVenda.value.trim()){
+    let achado=Object.entries(produtos).find(([n,p])=>p.codigo===codigoVenda.value.trim());
+    if(achado) nome=achado[0];
+  }
+  let p=produtos[nome], qtd=Number(qtdVenda.value);
+  if(!p) return alert("Produto não existe");
+  if(qtd<=0||qtd>p.stock) return alert("Quantidade ou stock inválido");
+  if(pagamento.value==="Fiado"&&!clienteFiado.value.trim())
+    return alert("Fiado precisa nome do cliente");
+  p.stock-=qtd;
+  vendas+=qtd*p.venda;
+  lucro+=qtd*(p.venda-p.compra);
+  if(pagamento.value==="Fiado"){
+    dividas.push({
+      nome:clienteFiado.value,
+      contacto:contactoFiado.value,
+      valor:qtd*p.venda
+    });
+  }
+  guardar();
+  alert("Venda guardada: "+(qtd*p.venda)+" MT");
 }
+
 function despesa(){
- despesas.push({tipo:tipoDespesa.value,valor:Number(valorDespesa.value)});
- guardar();alert("Despesa guardada");
+  if(Number(valorDespesa.value)<=0) return alert("Mete o valor da despesa");
+  despesas.push({tipo:tipoDespesa.value,valor:Number(valorDespesa.value)});
+  guardar();
+  alert("Despesa guardada");
 }
+
 function mostrar(){
- let totalDesp=despesas.reduce((s,d)=>s+d.valor,0);
- let valorStock=Object.values(produtos).reduce((s,p)=>s+p.stock*(p.compra||0),0);
- tVendas.textContent=vendas+" MT";tLucro.textContent=lucro+" MT";
- tDespesas.textContent=totalDesp+" MT";tLiquido.textContent=(lucro-totalDesp)+" MT";
- tStock.textContent=valorStock+" MT";
- tDivClientes.textContent=dividas.reduce((s,d)=>s+d.valor,0)+" MT";
- tDivForn.textContent=divForn+" MT";
- tabela.innerHTML="<tr><th>Produto</th><th>Tipo</th><th>Para</th><th>Stock</th><th>Venda</th></tr>"+
- Object.entries(produtos).filter(([n,p])=>!filtro.value||p.categoria==filtro.value)
- .map(([n,p])=>`<tr><td>${n}</td><td>${p.tipo||"-"}</td><td>${p.categoria||"-"}</td>
- <td class="${p.stock<=3?'baixo':''}">${p.stock}</td><td>${p.venda} MT</td></tr>`).join("");
- listaDividas.innerHTML=dividas.map(d=>`<p>${d.nome} - ${d.contacto}: <b>${d.valor} MT</b></p>`).join("")||"Sem dívidas";
- listaDespesas.innerHTML=despesas.map(d=>`<p>${d.tipo}: <b>${d.valor} MT</b></p>`).join("");
+  let totalDesp=despesas.reduce((s,d)=>s+d.valor,0);
+  let valorStock=Object.values(produtos).reduce((s,p)=>s+p.stock*(p.compra||0),0);
+  tVendas.textContent=vendas+" MT";
+  tLucro.textContent=lucro+" MT";
+  tDespesas.textContent=totalDesp+" MT";
+  tLiquido.textContent=(lucro-totalDesp)+" MT";
+  tStock.textContent=valorStock+" MT";
+  tDivClientes.textContent=dividas.reduce((s,d)=>s+d.valor,0)+" MT";
+  tDivForn.textContent=divForn+" MT";
+
+  tabela.innerHTML="<tr><th>Produto</th><th>Tipo</th><th>Para</th><th>Stock</th><th>Venda</th></tr>"+
+  Object.entries(produtos)
+    .filter(([n,p])=>!filtro.value||p.categoria===filtro.value)
+    .map(([n,p])=>`<tr><td>${n}</td><td>${p.tipo||"-"}</td><td>${p.categoria||"-"}</td><td class="${p.stock<=3?'baixo':''}">${p.stock}</td><td>${p.venda} MT</td></tr>`)
+    .join("");
+
+  listaDividas.innerHTML=
+    dividas.map(d=>`<p>${d.nome} - ${d.contacto}: <b>${d.valor} MT</b></p>`).join("")
+    || "Sem dívidas";
+
+  listaDespesas.innerHTML=
+    despesas.map(d=>`<p>${d.tipo}: <b>${d.valor} MT</b></p>`).join("");
 }
+
 mostrar();
 </script>
 </body>
